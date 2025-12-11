@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>synonym generator tool</title>
+
+    <style>
+        body {
+            margin: 0;
+            background: linear-gradient(135deg, #6a11cb, #2575fc);
+            font-family: "Segoe UI", sans-serif;
+            color: white;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .card {
+            background: white;
+            color: #333;
+            width: 450px;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+            animation: slideDown 0.8s ease;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h2 {
+            text-align: center;
+            color: #6a11cb;
+            margin-bottom: 20px;
+        }
+
+        .search-box {
+            position: relative;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px;
+            border-radius: 8px;
+            border: 2px solid #6a11cb;
+            outline: none;
+            font-size: 16px;
+            transition: 0.3s;
+        }
+
+        input:focus {
+            border-color: #2575fc;
+            box-shadow: 0 0 8px rgba(37, 117, 252, 0.6);
+        }
+
+        button {
+            margin-top: 20px;
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #6a11cb, #2575fc);
+            color: white;
+            border: none;
+            font-size: 17px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        .result-box {
+            margin-top: 25px;
+            padding: 15px;
+            background: #f5f3ff;
+            border-radius: 10px;
+            min-height: 60px;
+        }
+
+        .tag {
+            display: inline-block;
+            padding: 8px 14px;
+            background: #6a11cb;
+            color: white;
+            border-radius: 20px;
+            margin: 5px 5px 0 0;
+            animation: popIn 0.4s ease;
+        }
+
+        @keyframes popIn {
+            from { opacity: 0; transform: scale(0.5); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .loader {
+            border: 5px solid #ccc;
+            border-top: 5px solid #6a11cb;
+            border-radius: 50%;
+            width: 35px;
+            height: 35px;
+            animation: spin 1s linear infinite;
+            margin: auto;
+            display: none;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+    </style>
+
+    <script>
+        async function getSynonyms() {
+            const word = document.getElementById("wordInput").value;
+            const resultBox = document.getElementById("result");
+            const loader = document.getElementById("loader");
+
+            // Clear previous results
+            resultBox.innerHTML = "";
+            loader.style.display = "block";
+
+            const response = await fetch("/synonyms", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ word: word })
+            });
+
+            const data = await response.json();
+            loader.style.display = "none";
+
+            if (data.synonyms.length > 0) {
+                data.synonyms.forEach(s => {
+                    const tag = document.createElement("span");
+                    tag.className = "tag";
+                    tag.textContent = s;
+                    resultBox.appendChild(tag);
+                });
+            } else {
+                resultBox.innerHTML = "<b>No synonyms found.</b>";
+            }
+        }
+    </script>
+</head>
+
+<body>
+
+    <div class="card">
+        <h2>SYNONYM GENERATOR TOOL </h2>
+
+        <div class="search-box">
+            <input type="text" id="wordInput" placeholder="Type a word...">
+        </div>
+
+        <button onclick="getSynonyms()">Find Synonyms</button>
+
+        <div id="loader" class="loader"></div>
+
+        <div class="result-box" id="result"></div>
+    </div>
+
+</body>
+</html>
+
+
+
